@@ -114,10 +114,6 @@ export const otherSites: Link[] = [
     href: "https://er.c30.life",
   },
   {
-    title: "炒めて切った野菜ジュースのチャット (Dev)",
-    href: "https://chat.dev.c30.life",
-  },
-  {
     title: "Multi Player Piano",
     href: "https://mpp.c30.life",
   },
