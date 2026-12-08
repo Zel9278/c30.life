@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue"
 import "highlight.js/styles/github-dark.css"
 import ImageViewerProvider from "@/components/ImageViewerProvider.vue"
 import SocialEmbed from "@/components/SocialEmbed.vue"
+import { formatDateJa } from "@/lib/blog/format.ts"
 import { parseFrontmatter as parseBlogFrontmatter } from "@/lib/blog/frontmatter.ts"
 import { hasLanguage, highlightCode } from "@/lib/blog/hljs.ts"
 import {
@@ -88,12 +89,7 @@ const renderedContent = computed(() =>
 
 // Format date
 function formatDate(dateStr: string): string {
-  const date = new Date(dateStr)
-  return date.toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  })
+  return formatDateJa(dateStr)
 }
 
 // Character count
@@ -306,7 +302,7 @@ watch(renderedContent, () => {
 
 <style>
 .blog-content {
-  color: #e5e5e5;
+  color: light-dark(#49392c, #e5e5e5);
   overflow-wrap: break-word;
   word-break: break-word;
 }
@@ -323,7 +319,7 @@ watch(renderedContent, () => {
 .blog-content h1 {
   font-size: 1.5rem;
   font-weight: bold;
-  color: white;
+  color: light-dark(#37291e, white);
   margin-top: 2rem;
   margin-bottom: 1rem;
 }
@@ -331,7 +327,7 @@ watch(renderedContent, () => {
 .blog-content h2 {
   font-size: 1.25rem;
   font-weight: bold;
-  color: white;
+  color: light-dark(#37291e, white);
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
 }
@@ -339,7 +335,7 @@ watch(renderedContent, () => {
 .blog-content h3 {
   font-size: 1.125rem;
   font-weight: 600;
-  color: white;
+  color: light-dark(#37291e, white);
   margin-top: 1rem;
   margin-bottom: 0.5rem;
 }
@@ -350,7 +346,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content a {
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
 }
 
 .blog-content a:hover {
@@ -376,7 +372,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content code {
-  background-color: #262626;
+  background-color: light-dark(#f5e6d5, #262626);
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
   font-size: 0.875rem;
@@ -384,7 +380,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content pre {
-  background-color: #262626;
+  background-color: light-dark(#f5e6d5, #262626);
   padding: 1rem;
   border-radius: 0.5rem;
   overflow-x: auto;
@@ -400,7 +396,7 @@ watch(renderedContent, () => {
   border-left: 4px solid #525252;
   padding-left: 1rem;
   font-style: italic;
-  color: #a3a3a3;
+  color: light-dark(#695746, #a3a3a3);
   margin: 1rem 0;
 }
 
@@ -412,7 +408,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content hr {
-  border-color: #404040;
+  border-color: light-dark(#d8c1aa, #404040);
   margin: 1.5rem 0;
 }
 
@@ -431,8 +427,8 @@ watch(renderedContent, () => {
 }
 
 .blog-content th {
-  background-color: #262626;
-  color: white;
+  background-color: light-dark(#f5e6d5, #262626);
+  color: light-dark(#37291e, white);
 }
 
 /* VitePress-compatible custom containers */
@@ -454,7 +450,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content .custom-block.info .custom-block-title {
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
 }
 
 .blog-content .custom-block.tip {
@@ -463,7 +459,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content .custom-block.tip .custom-block-title {
-  color: #4ade80;
+  color: light-dark(#21653b, #4ade80);
 }
 
 .blog-content .custom-block.warning {
@@ -472,7 +468,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content .custom-block.warning .custom-block-title {
-  color: #facc15;
+  color: light-dark(#765005, #facc15);
 }
 
 .blog-content .custom-block.danger {
@@ -481,7 +477,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content .custom-block.danger .custom-block-title {
-  color: #f87171;
+  color: light-dark(#a43336, #f87171);
 }
 
 /* GitHub-style alert: > [!IMPORTANT] */
@@ -491,7 +487,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content .custom-block.important .custom-block-title {
-  color: #c084fc;
+  color: light-dark(#734295, #c084fc);
 }
 
 .blog-content .custom-block p:last-child {
@@ -502,7 +498,7 @@ watch(renderedContent, () => {
 .blog-content details.custom-block {
   padding: 0;
   border-left: 4px solid #525252;
-  background-color: rgba(64, 64, 64, 0.2);
+  background-color: light-dark(#f6eee5, rgba(64, 64, 64, 0.2));
   border-radius: 0.5rem;
   overflow: hidden;
 }
@@ -511,7 +507,7 @@ watch(renderedContent, () => {
   padding: 0.75rem 1rem;
   cursor: pointer;
   font-weight: 600;
-  color: #e5e5e5;
+  color: light-dark(#49392c, #e5e5e5);
   list-style: none;
   display: flex;
   align-items: center;
@@ -533,7 +529,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content details.custom-block summary:hover {
-  background-color: rgba(64, 64, 64, 0.3);
+  background-color: light-dark(#f6eee5, rgba(64, 64, 64, 0.3));
 }
 
 .blog-content details.custom-block[open] summary {
@@ -556,7 +552,7 @@ watch(renderedContent, () => {
 .blog-content .header-anchor {
   margin-left: 0.5rem;
   opacity: 0;
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
   text-decoration: none;
   transition: opacity 0.2s;
 }
@@ -580,7 +576,7 @@ watch(renderedContent, () => {
 
 .blog-content .code-group-tabs {
   display: flex;
-  background-color: #1f1f1f;
+  background-color: light-dark(#f7ebdf, #1f1f1f);
   border-bottom: 1px solid #404040;
 }
 
@@ -588,20 +584,20 @@ watch(renderedContent, () => {
   padding: 0.5rem 1rem;
   background: transparent;
   border: none;
-  color: #a3a3a3;
+  color: light-dark(#695746, #a3a3a3);
   cursor: pointer;
   font-size: 0.875rem;
   transition: all 0.2s;
 }
 
 .blog-content .code-group-tab:hover {
-  color: #e5e5e5;
-  background-color: rgba(64, 64, 64, 0.3);
+  color: light-dark(#49392c, #e5e5e5);
+  background-color: light-dark(#f6eee5, rgba(64, 64, 64, 0.3));
 }
 
 .blog-content .code-group-tab.active {
-  color: #60a5fa;
-  background-color: #262626;
+  color: light-dark(#22598c, #60a5fa);
+  background-color: light-dark(#f5e6d5, #262626);
   border-bottom: 2px solid #60a5fa;
   margin-bottom: -1px;
 }
@@ -618,7 +614,7 @@ watch(renderedContent, () => {
   margin: 0;
   border-radius: 0;
   padding: 1rem;
-  background-color: #262626;
+  background-color: light-dark(#f5e6d5, #262626);
 }
 
 .blog-content .code-group-panel pre code {
@@ -652,25 +648,25 @@ watch(renderedContent, () => {
 
 .blog-content .badge-info {
   background-color: rgba(59, 130, 246, 0.2);
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
   border: 1px solid rgba(59, 130, 246, 0.3);
 }
 
 .blog-content .badge-tip {
   background-color: rgba(34, 197, 94, 0.2);
-  color: #4ade80;
+  color: light-dark(#21653b, #4ade80);
   border: 1px solid rgba(34, 197, 94, 0.3);
 }
 
 .blog-content .badge-warning {
   background-color: rgba(234, 179, 8, 0.2);
-  color: #facc15;
+  color: light-dark(#765005, #facc15);
   border: 1px solid rgba(234, 179, 8, 0.3);
 }
 
 .blog-content .badge-danger {
   background-color: rgba(239, 68, 68, 0.2);
-  color: #f87171;
+  color: light-dark(#a43336, #f87171);
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
@@ -684,18 +680,18 @@ watch(renderedContent, () => {
 .blog-content .footnote {
   display: block;
   font-size: 0.875rem;
-  color: #a3a3a3;
+  color: light-dark(#695746, #a3a3a3);
   padding: 0.25rem 0;
 }
 
 .blog-content .footnote-id {
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
   font-weight: 500;
   margin-right: 0.25rem;
 }
 
 .blog-content .footnote-backref {
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
   text-decoration: none;
   margin-left: 0.25rem;
 }
@@ -705,7 +701,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content .footnote-ref {
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
   text-decoration: none;
 }
 
@@ -717,11 +713,11 @@ watch(renderedContent, () => {
 .blog-content .table-of-contents {
   background: linear-gradient(
     135deg,
-    rgba(38, 38, 38, 0.8),
-    rgba(30, 30, 30, 0.9)
+    light-dark(#fffdfa, rgba(38, 38, 38, 0.8)),
+    light-dark(#fcf4ea, rgba(30, 30, 30, 0.9))
   );
-  border: 1px solid #404040;
-  border-left: 3px solid #60a5fa;
+  border: 1px solid light-dark(#e4d7c9, #404040);
+  border-left: 3px solid light-dark(#bc8252, #60a5fa);
   border-radius: 0.5rem;
   padding: 1.25rem 1.5rem;
   margin: 1.5rem 0;
@@ -735,7 +731,7 @@ watch(renderedContent, () => {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
   margin-bottom: 0.75rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid rgba(96, 165, 250, 0.2);
@@ -761,16 +757,16 @@ watch(renderedContent, () => {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background-color: #525252;
+  background-color: light-dark(#b69c82, #525252);
   transition: background-color 0.2s;
 }
 
 .blog-content .table-of-contents li:hover::before {
-  background-color: #60a5fa;
+  background-color: light-dark(#22598c, #60a5fa);
 }
 
 .blog-content .table-of-contents a {
-  color: #d4d4d4;
+  color: light-dark(#554638, #d4d4d4);
   text-decoration: none;
   font-size: 0.875rem;
   line-height: 1.5;
@@ -781,7 +777,7 @@ watch(renderedContent, () => {
 }
 
 .blog-content .table-of-contents a:hover {
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
   padding-left: 0.25rem;
 }
 </style>

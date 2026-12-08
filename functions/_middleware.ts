@@ -12,6 +12,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const { request, next, env } = context
   const url = new URL(request.url)
   const pathname = url.pathname
+  const article = /^\/blog\/([A-Za-z0-9_-]+)\/?$/.exec(pathname)
+  const apOrigin = ["localhost", "127.0.0.1"].includes(url.hostname)
+    ? "http://127.0.0.1:8787"
+    : "https://c30.life"
+  const apArticle = article && `${apOrigin}/ap/posts/${article[1]}`
+  if (apArticle && request.headers.get("Accept")?.match(/application\/(activity\+json|ld\+json)/i)) {
+    return new Response(null, { status: 302, headers: { Location: apArticle, Vary: "Accept" } })
+  }
 
   // /products は /services に名前を変えた。貼られたリンクのために恒久的に飛ばす
   if (/^\/products\/?$/i.test(pathname)) {
@@ -109,6 +117,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
             html: true,
           })
         }
+        if (apArticle && page.status === 200 && !page.noindex) {
+          el.append(`<link rel="alternate" type="application/activity+json" href="${apArticle}">`, { html: true })
+        }
       },
     })
     .on("body > noscript", {
@@ -132,6 +143,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     }
   }
   newHeaders.set("Content-Type", "text/html; charset=utf-8")
+  if (apArticle) newHeaders.append("Vary", "Accept")
   // どのページも同じオリジンからしか iframe に埋め込ませない。SPA なので、埋め込まれた
   // 普通のページからでもクライアント側の遷移で編集画面やプレビューに行けてしまうため。
   // public/_headers は Functions が返したレスポンスには付かないので、ここで付ける

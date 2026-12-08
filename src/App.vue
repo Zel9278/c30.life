@@ -11,7 +11,7 @@ const hideHeader = computed(() => route.meta.hideHeader === true)
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#0a0a0a]">
+  <div class="min-h-screen">
     <!-- Header with hamburger menu -->
     <Header v-if="!hideHeader" />
 

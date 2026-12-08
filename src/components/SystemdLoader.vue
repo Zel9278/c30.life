@@ -290,8 +290,8 @@ defineExpose({
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #000;
-  color: #fff;
+  background-color: light-dark(#fffaf5, #000);
+  color: light-dark(#37291e, #fff);
   font-family: "Consolas", "Monaco", "Courier New", monospace;
   font-size: 13px;
   padding: 20px;
@@ -308,7 +308,7 @@ defineExpose({
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #ff4444;
+  color: light-dark(#a1333a, #ff4444);
   font-weight: bold;
   font-size: 14px;
 }
@@ -318,22 +318,22 @@ defineExpose({
 }
 
 .panic-title {
-  color: #ff4444;
+  color: light-dark(#a1333a, #ff4444);
 }
 
 .panic-message {
-  color: #ffaa00;
+  color: light-dark(#86530e, #ffaa00);
   padding: 8px 0;
-  border-top: 1px solid #333;
-  border-bottom: 1px solid #333;
+  border-top: 1px solid light-dark(#e4d7c9, #333);
+  border-bottom: 1px solid light-dark(#e4d7c9, #333);
 }
 
 .panic-info {
-  color: #aaa;
+  color: light-dark(#68594e, #aaa);
 }
 
 .panic-line {
-  color: #888;
+  color: light-dark(#716459, #888);
   line-height: 1.6;
 }
 
@@ -342,12 +342,12 @@ defineExpose({
 }
 
 .panic-section-title {
-  color: #fff;
+  color: light-dark(#37291e, #fff);
   margin-bottom: 4px;
 }
 
 .panic-stack-frame {
-  color: #888;
+  color: light-dark(#716459, #888);
   padding-left: 8px;
   line-height: 1.5;
 }
@@ -365,34 +365,34 @@ defineExpose({
 }
 
 .reg-name {
-  color: #6c5ce7;
+  color: light-dark(#6049a0, #6c5ce7);
   min-width: 32px;
 }
 
 .reg-value {
-  color: #888;
+  color: light-dark(#716459, #888);
   font-family: monospace;
 }
 
 .panic-footer {
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid #333;
+  border-top: 1px solid light-dark(#e4d7c9, #333);
 }
 
 .panic-hint {
   margin-top: 16px;
-  color: #888;
+  color: light-dark(#716459, #888);
 }
 
 .panic-link {
-  color: #6c5ce7;
+  color: light-dark(#6049a0, #6c5ce7);
   text-decoration: underline;
   cursor: pointer;
 }
 
 .panic-link:hover {
-  color: #a29bfe;
+  color: light-dark(#523b88, #a29bfe);
 }
 
 .blink {
@@ -415,8 +415,8 @@ defineExpose({
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #0c0c0c;
-  color: #f0f0f0;
+  background-color: light-dark(#fffaf5, #0c0c0c);
+  color: light-dark(#40352d, #f0f0f0);
   font-family: "Consolas", "Monaco", "Courier New", monospace;
   font-size: 14px;
   padding: 20px;
@@ -429,17 +429,17 @@ defineExpose({
   gap: 12px;
   margin-bottom: 20px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid light-dark(#e4d7c9, #333);
 }
 
 .loading-title {
   font-size: 18px;
   font-weight: bold;
-  color: #6c5ce7;
+  color: light-dark(#6049a0, #6c5ce7);
 }
 
 .loading-version {
-  color: #888;
+  color: light-dark(#716459, #888);
   font-size: 12px;
 }
 
@@ -464,7 +464,7 @@ defineExpose({
 }
 
 .bracket {
-  color: #888;
+  color: light-dark(#716459, #888);
 }
 
 .log-status {
@@ -475,30 +475,30 @@ defineExpose({
 }
 
 .log-status.ok {
-  color: #00ff00;
+  color: light-dark(#21663a, #00ff00);
 }
 
 .log-status.failed {
-  color: #ff4444;
+  color: light-dark(#a1333a, #ff4444);
 }
 
 .log-status.info {
-  color: #888;
+  color: light-dark(#716459, #888);
 }
 
 .log-status.progress {
-  color: #6c5ce7;
+  color: light-dark(#6049a0, #6c5ce7);
 }
 
 .log-message {
-  color: #f0f0f0;
+  color: light-dark(#40352d, #f0f0f0);
 }
 
 .loading-message {
   margin-top: 20px;
   padding-top: 10px;
-  border-top: 1px solid #333;
-  color: #888;
+  border-top: 1px solid light-dark(#e4d7c9, #333);
+  color: light-dark(#716459, #888);
   font-size: 12px;
 }
 

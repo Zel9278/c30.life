@@ -1,17 +1,18 @@
 :root {
   color-scheme: dark;
-  --ns-bg: #111827;
-  --ns-card: #1f2937;
-  --ns-line: #374151;
-  --ns-muted: #9ca3af;
-  --ns-link: #93c5fd;
+  --ns-bg: light-dark(#fff6eb, #111827);
+  --ns-card: light-dark(#fffaf4, #1f2937);
+  --ns-line: light-dark(#d8c1aa, #374151);
+  --ns-muted: light-dark(#695746, #9ca3af);
+  --ns-link: light-dark(#22598c, #93c5fd);
 }
 
 /* アプリ本体の CSS (src/style.css の body) より後に読み込まれても負けないよう詳細度を上げる */
 html body {
+  color-scheme: light dark;
   margin: 0;
   background: var(--ns-bg);
-  color: #f3f4f6;
+  color: light-dark(#392c23, #f3f4f6);
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
@@ -58,18 +59,18 @@ code {
 h1 {
   font-weight: 700;
   margin: 0;
-  color: #fff;
+  color: light-dark(#37291e, #fff);
   font-size: 2rem;
 }
 h2 {
   font-weight: 700;
   margin: 1.5rem 0 1rem;
-  color: #fff;
+  color: light-dark(#37291e, #fff);
   font-size: 1.2rem;
 }
 h3 {
   margin: 1.25rem 0 0.75rem;
-  color: #d1d5db;
+  color: light-dark(#554638, #d1d5db);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -84,7 +85,7 @@ h3 {
 }
 .intro-text {
   margin: 0 0 1rem;
-  color: #d1d5db;
+  color: light-dark(#554638, #d1d5db);
   text-align: center;
 }
 
@@ -101,12 +102,12 @@ h3 {
 }
 .info-label,
 .info-sub {
-  color: #9ca3af;
+  color: light-dark(#695746, #9ca3af);
   font-size: 0.75rem;
 }
 .info-value {
   margin: 0.2rem 0;
-  color: #fff;
+  color: light-dark(#37291e, #fff);
   font-weight: 600;
 }
 
@@ -118,9 +119,9 @@ h3 {
 }
 .ns-badge {
   padding: 0.3rem 0.7rem;
-  color: #d1d5db;
+  color: light-dark(#554638, #d1d5db);
   font-size: 0.85rem;
-  background: #111827;
+  background: light-dark(#fff6eb, #111827);
   border: 1px solid var(--ns-line);
   border-radius: 999px;
 }
@@ -165,7 +166,7 @@ h3 {
   object-fit: contain;
   border: 1px solid var(--ns-line);
   border-radius: 0.5rem;
-  background: #fff;
+  background: light-dark(#37291e, #fff);
 }
 
 @media (max-width: 30rem) {
@@ -221,7 +222,7 @@ td {
   border-bottom: 1px solid var(--ns-line);
 }
 th {
-  color: #d1d5db;
+  color: light-dark(#554638, #d1d5db);
   font-weight: 600;
 }
 dl.info-list {
@@ -235,14 +236,14 @@ dl.info-list dt {
 }
 dl.info-list dd {
   margin: 0;
-  color: #f3f4f6;
+  color: light-dark(#392c23, #f3f4f6);
 }
 details {
   margin: 0.75rem 0;
 }
 summary {
   cursor: pointer;
-  color: #d1d5db;
+  color: light-dark(#554638, #d1d5db);
   font-weight: 600;
 }
 pre {
@@ -250,7 +251,7 @@ pre {
   padding: 0.85rem 1rem;
   font-size: 0.85rem;
   line-height: 1.5;
-  background: #0b1220;
+  background: light-dark(#faeddd, #0b1220);
   border: 1px solid var(--ns-line);
   border-radius: 0.5rem;
 }
@@ -260,7 +261,7 @@ pre code {
 :not(pre) > code {
   padding: 0.1rem 0.35rem;
   font-size: 0.9em;
-  background: #111827;
+  background: light-dark(#fff6eb, #111827);
   border-radius: 0.3rem;
 }
 .pagination {
@@ -278,8 +279,8 @@ pre code {
   text-decoration: none;
 }
 .pagination [aria-current="page"] {
-  color: #fff;
-  background: #374151;
+  color: light-dark(#37291e, #fff);
+  background: light-dark(#d8c1aa, #374151);
 }
 
 /* Blog article */
@@ -289,14 +290,14 @@ pre code {
   font-size: 0.875rem;
 }
 .blog-content {
-  color: #e5e7eb;
+  color: light-dark(#49392c, #e5e7eb);
   overflow-wrap: anywhere;
 }
 .blog-content h1,
 .blog-content h2,
 .blog-content h3,
 .blog-content h4 {
-  color: #fff;
+  color: light-dark(#37291e, #fff);
 }
 .blog-content img {
   max-width: 100%;
@@ -306,7 +307,7 @@ pre code {
 .blog-content blockquote {
   margin: 1rem 0;
   padding: 0.25rem 1rem;
-  color: #d1d5db;
+  color: light-dark(#554638, #d1d5db);
   border-left: 3px solid var(--ns-line);
 }
 .blog-content hr {
@@ -325,7 +326,7 @@ pre code {
   font-weight: 700;
 }
 .blog-content .custom-block.info {
-  border-left-color: #60a5fa;
+  border-left-color: light-dark(#22598c, #60a5fa);
 }
 .blog-content .custom-block.tip {
   border-left-color: #34d399;
@@ -334,7 +335,7 @@ pre code {
   border-left-color: #fbbf24;
 }
 .blog-content .custom-block.danger {
-  border-left-color: #f87171;
+  border-left-color: light-dark(#a43336, #f87171);
 }
 .blog-content .custom-block.important {
   border-left-color: #a78bfa;
@@ -387,13 +388,13 @@ details > .link-list {
   color: inherit;
 }
 .ns-star-full {
-  color: #facc15;
+  color: light-dark(#bd800b, #facc15);
 }
 .ns-star-empty {
   color: #6b7280;
 }
 th[scope="rowgroup"] {
-  color: #4ade80;
+  color: light-dark(#21653b, #4ade80);
   text-align: center;
 }
 
@@ -536,7 +537,7 @@ html {
   }
 }
 .ns-logo {
-  color: #fff;
+  color: light-dark(#37291e, #fff);
   font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.75rem;
@@ -545,7 +546,7 @@ html {
 }
 @media (hover: hover) {
   .ns-logo:hover {
-    color: #d4d4d4;
+    color: light-dark(#554638, #d4d4d4);
   }
 }
 .ns-menu-button {
@@ -560,7 +561,7 @@ html {
 }
 @media (hover: hover) {
   .ns-menu-button:hover {
-    background: #262626;
+    background: light-dark(#f5e6d5, #262626);
   }
 }
 .ns-menu-toggle:focus-visible ~ .ns-header .ns-menu-button {
@@ -578,7 +579,7 @@ html {
   display: block;
   width: 100%;
   height: 2px;
-  background: #fff;
+  background: light-dark(#37291e, #fff);
   border-radius: 0.25rem;
   transition:
     transform 0.3s,
@@ -624,7 +625,7 @@ html {
   overflow-y: auto;
   overscroll-behavior: contain;
   visibility: hidden;
-  background: #171717;
+  background: light-dark(#faeddd, #171717);
   border-left: 1px solid #262626;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   transform: translateX(100%);
@@ -650,7 +651,7 @@ html {
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  color: #d4d4d4;
+  color: light-dark(#554638, #d4d4d4);
   line-height: 1.5rem;
   text-decoration: none;
   border-radius: 0.75rem;
@@ -660,12 +661,12 @@ html {
 }
 @media (hover: hover) {
   .ns-menu-item:hover {
-    color: #fff;
-    background: #262626;
+    color: light-dark(#37291e, #fff);
+    background: light-dark(#f5e6d5, #262626);
   }
 }
 .ns-menu-item[aria-current="page"] {
-  color: #fff;
+  color: light-dark(#37291e, #fff);
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
@@ -703,16 +704,16 @@ html {
   border-color: #34d399;
 }
 .blog-content .badge-info {
-  color: #60a5fa;
-  border-color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
+  border-color: light-dark(#22598c, #60a5fa);
 }
 .blog-content .badge-warning {
   color: #fbbf24;
   border-color: #fbbf24;
 }
 .blog-content .badge-danger {
-  color: #f87171;
-  border-color: #f87171;
+  color: light-dark(#a43336, #f87171);
+  border-color: light-dark(#a43336, #f87171);
 }
 .blog-content .footnote-ref {
   text-decoration: none;
@@ -758,7 +759,7 @@ html {
   padding: 0.15rem 0.7rem;
   border: 1px solid var(--ns-line);
   border-radius: 999px;
-  color: #e5e7eb;
+  color: light-dark(#49392c, #e5e7eb);
   text-decoration: none;
 }
 .service-nav {
@@ -808,7 +809,7 @@ html {
 .service-icon.image.light {
   padding: 0.25rem;
   box-sizing: border-box;
-  background: #e5e5e5;
+  background: light-dark(#49392c, #e5e5e5);
 }
 .service-icon img {
   width: 100%;
@@ -822,7 +823,7 @@ html {
 }
 .service-description {
   margin: 0;
-  color: #d1d5db;
+  color: light-dark(#554638, #d1d5db);
   font-size: 0.85rem;
 }
 .service-foot {
@@ -844,11 +845,15 @@ html {
   font-size: 0.7rem;
 }
 .service-state.up {
-  color: #4ade80;
+  color: light-dark(#21653b, #4ade80);
 }
 .service-state.down {
-  color: #f87171;
+  color: light-dark(#a43336, #f87171);
 }
 .service-state.maintenance {
   color: #38bdf8;
+}
+
+@media (prefers-color-scheme: light) {
+  .ns-invert { filter: none; }
 }

@@ -2,6 +2,7 @@
 import { ref } from "vue"
 import { RouterLink, useRoute } from "vue-router"
 import { menuItems, siteTitle } from "../data/navigation.ts"
+import { theme, setTheme } from "../theme"
 
 const route = useRoute()
 const isOpen = ref(false)
@@ -80,6 +81,14 @@ const isActive = (path: string) => {
       v-if="isOpen"
       class="fixed top-14 right-0 z-50 w-64 h-[calc(100vh-3.5rem)] overflow-y-auto overscroll-contain bg-neutral-900 border-l border-neutral-800 shadow-2xl"
     >
+      <label class="flex flex-col gap-2 mx-4 mt-4 text-sm text-neutral-300">
+        テーマ
+        <select :value="theme" class="select w-full" @change="setTheme(($event.target as HTMLSelectElement).value as typeof theme)">
+          <option value="system">端末の設定に合わせる</option>
+          <option value="dark">ダーク</option>
+          <option value="light">ホワイト</option>
+        </select>
+      </label>
       <ul class="p-4 space-y-2">
         <li v-for="item in menuItems" :key="item.to">
           <RouterLink

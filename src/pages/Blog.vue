@@ -9,6 +9,8 @@ interface BlogPost {
   date: string
   views: number
   draft?: boolean
+  publishAt?: string
+  scheduled?: boolean
 }
 
 interface Pagination {
@@ -205,6 +207,9 @@ watch(viewMode, (newMode) => {
         </div>
       </div>
       <p class="text-neutral-400 text-sm mb-4">c30のブログです</p>
+      <p class="text-neutral-400 text-sm mb-4">
+        Fediverseでフォロー <a class="text-blue-400 hover:underline" href="https://c30.life/ap/blog">@blog@c30.life</a>
+      </p>
 
       <div class="bg-neutral-700 w-full h-0.5 rounded mb-4" />
 
@@ -252,6 +257,13 @@ watch(viewMode, (newMode) => {
               class="shrink-0 px-2 py-0.5 bg-yellow-500/20 text-yellow-400 rounded text-xs font-medium"
             >
               下書き
+            </span>
+            <span
+              v-else-if="post.scheduled"
+              class="shrink-0 px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs font-medium"
+              :title="post.publishAt ? `${post.publishAt} (日本時間) に公開` : undefined"
+            >
+              予約
             </span>
           </div>
           <div class="flex items-center gap-3 text-neutral-400 text-sm">
@@ -302,6 +314,13 @@ watch(viewMode, (newMode) => {
               class="shrink-0 px-2 py-0.5 bg-yellow-500/20 text-yellow-400 rounded text-xs font-medium"
             >
               下書き
+            </span>
+            <span
+              v-else-if="post.scheduled"
+              class="shrink-0 px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs font-medium"
+              :title="post.publishAt ? `${post.publishAt} (日本時間) に公開` : undefined"
+            >
+              予約
             </span>
           </div>
           <div

@@ -6,6 +6,7 @@ import {
   toDatetimeAttr,
 } from "../../lib/blog/format.ts"
 import { renderBlogMarkdown, type TocItem } from "../../lib/blog/markdown.ts"
+import { isPublicPost } from "../../lib/blog/frontmatter.ts"
 import { getPost, isValidPostId, readViews } from "../../lib/blog/posts.ts"
 import { escapeHtml, link } from "../html.ts"
 import type { NoscriptRenderer, NoscriptResult } from "../types.ts"
@@ -97,8 +98,8 @@ export const render: NoscriptRenderer = async (ctx) => {
   if (!isValidPostId(id)) return notFound()
 
   const stored = await getPost(ctx.env.BLOG_BUCKET, id)
-  // 下書きは存在しない記事として扱い、タイトル等も一切出さない
-  if (!stored || stored.meta.draft === true) return notFound()
+  // 下書きと予約公開前の記事は存在しない記事として扱い、タイトル等も一切出さない
+  if (!stored || !isPublicPost(stored.meta)) return notFound()
 
   const { meta, content } = stored
   const title = meta.title || id

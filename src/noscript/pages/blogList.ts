@@ -10,6 +10,7 @@ import {
   listPublishedPosts,
   paginate,
 } from "../../lib/blog/posts.ts"
+import { isPublicPost } from "../../lib/blog/frontmatter.ts"
 import { cached } from "../cache.ts"
 import { escapeHtml, link } from "../html.ts"
 import type { NoscriptRenderer } from "../types.ts"
@@ -91,6 +92,7 @@ export const render: NoscriptRenderer = async (ctx) => {
   const header = `<h1>Blog</h1>
 <p class="subtitle">c30のブログです</p>
 <p>${link("/api/rss", "RSS")}</p>
+<p>Fediverseでフォロー ${link("https://c30.life/ap/blog", "@blog@c30.life")}</p>
 <div class="ns-divider"></div>`
 
   let allPosts: BlogPostSummary[]
@@ -108,8 +110,8 @@ ${header}
     }
   }
 
-  // キャッシュ経由でも下書きは絶対に出さない
-  const published = allPosts.filter((post) => !post.draft)
+  // キャッシュ経由でも下書きと予約公開前の記事は絶対に出さない
+  const published = allPosts.filter((post) => isPublicPost(post))
   const requestedPage = parseInt(ctx.url.searchParams.get("page") ?? "1", 10)
   const { posts, pagination } = paginate(
     published,

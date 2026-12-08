@@ -1,3 +1,4 @@
+import { blogTimeMs } from "../../src/lib/blog/format.ts"
 import { listPublishedPostSources } from "../../src/lib/blog/posts.ts"
 
 interface Env {
@@ -62,7 +63,8 @@ function generateRss(posts: BlogPost[], baseUrl: string): string {
 
   const items = posts
     .map((post) => {
-      const pubDate = post.date ? new Date(post.date).toUTCString() : now
+      const time = post.date ? blogTimeMs(post.date) : Number.NaN
+      const pubDate = Number.isNaN(time) ? now : new Date(time).toUTCString()
       const description =
         post.description || `${stripMarkdown(post.content).slice(0, 300)}...`
       const link = `${baseUrl}/blog/${post.id}`
@@ -111,7 +113,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
     // Sort by date (newest first)
     posts.sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      (a, b) => (blogTimeMs(b.date) || 0) - (blogTimeMs(a.date) || 0),
     )
 
     // Limit to 20 most recent posts

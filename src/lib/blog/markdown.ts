@@ -43,6 +43,7 @@ export interface TocItem {
 export type Outline = number | [number, number] | "deep" | false
 
 export type SocialEmbedType =
+  | "adventar"
   | "x"
   | "mastodon"
   | "misskey"
@@ -539,9 +540,8 @@ function preprocessSocialEmbeds(
   state.socialEmbedCounter = 0
 
   // Match @[type](url) or @[](url) for auto-detection
-  // type can be: x, mastodon, misskey, pleroma, x-profile, mastodon-profile, misskey-profile, pleroma-profile, github, link, or empty for auto-detect
   const embedRegex =
-    /^@\[(x|mastodon|misskey|pleroma|x-profile|mastodon-profile|misskey-profile|pleroma-profile|github|link)?\]\(([^)]+)\)$/gm
+    /^@\[(adventar|x|mastodon|misskey|pleroma|x-profile|mastodon-profile|misskey-profile|pleroma-profile|github|link)?\]\(([^)]+)\)$/gm
 
   return content.replace(embedRegex, (match, type, url) => {
     // 埋め込みにするのは http(s) の URL だけ (javascript: などは普通の Markdown として扱う)
@@ -549,6 +549,9 @@ function preprocessSocialEmbeds(
 
     // Auto-detect type if not specified
     let embedType: SocialEmbedType | null = type || null
+    const calendar = url.trim().match(/^https:\/\/adventar\.org\/calendars\/(\d+)(?:\/embed)?\/?$/)
+    if (embedType === "adventar" && !calendar) return match
+    if (!embedType && calendar) embedType = "adventar"
     if (!embedType) {
       embedType = detectSocialEmbedType(url)
     }
@@ -567,7 +570,9 @@ function preprocessSocialEmbeds(
     const embedId = `social-embed-${index}`
     const embedData: SocialEmbedData = {
       type: embedType,
-      url: url.trim(),
+      url: embedType === "adventar" && calendar
+        ? "https://adventar.org/calendars/" + calendar[1]
+        : url.trim(),
       id: embedId,
     }
     state.socialEmbedStore.set(embedId, embedData)
@@ -1380,6 +1385,9 @@ function generateTocHtmlStatic(items: HeadingEntry[]): string {
 
 function renderEmbedStatic(embed: SocialEmbedData): string {
   const url = cleanUrl(embed.url)
+  if (embed.type === "adventar") {
+    return '<iframe title="Adventar カレンダー" src="' + escapeHtml(url) + '/embed" width="100%" height="362" loading="lazy" style="border:0"></iframe>\n'
+  }
   return `<p class="embed-link"><a href="${escapeHtml(url)}" rel="noopener noreferrer">${escapeHtml(embed.url)}</a></p>\n`
 }
 

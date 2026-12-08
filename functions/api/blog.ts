@@ -1,5 +1,9 @@
 import { isValidEditKey } from "../../src/lib/auth.ts"
-import type { Outline } from "../../src/lib/blog/frontmatter.ts"
+import {
+  isPublicPost,
+  isScheduledPost,
+  type Outline,
+} from "../../src/lib/blog/frontmatter.ts"
 import {
   type BlogPostSummary,
   getPost,
@@ -12,6 +16,22 @@ interface Env {
   BLOG_BUCKET: R2Bucket
   BLOG_VIEWS: KVNamespace
   BLOG_EDIT_KEY?: string
+  // ローカル検証専用。R2 のイベント通知が無いので、保存・削除のたびに配信 Worker を直接呼ぶ。本番では設定しない
+  AP_LOCAL_PUBLISH_URL?: string
+}
+
+// 本番では R2 のイベント通知が配信のきっかけになる。ローカルではそれが無いので代わりに知らせる
+function notifyLocalFederation(
+  context: EventContext<Env, string, unknown>,
+  id: string,
+) {
+  const base = context.env.AP_LOCAL_PUBLISH_URL
+  if (!base) return
+  context.waitUntil(
+    fetch(`${base.replace(/\/$/, "")}/${encodeURIComponent(id)}`, {
+      method: "POST",
+    }).catch((error) => console.error("Local federation notify failed:", error)),
+  )
 }
 
 interface BlogPostDetail extends BlogPostSummary {
@@ -108,8 +128,11 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
         if (!stored) return notFound()
 
-        // 下書きは編集キーが正しいときだけ返す。それ以外は存在しない記事と同じ 404 にし、閲覧数も加算しない
-        if (stored.meta.draft && !verifyEditKey(context.request, context.env)) {
+        // 下書きと予約公開前の記事は編集キーが正しいときだけ返す。それ以外は存在しない記事と同じ 404 にし、閲覧数も加算しない
+        if (
+          !isPublicPost(stored.meta) &&
+          !verifyEditKey(context.request, context.env)
+        ) {
           return notFound()
         }
 
@@ -136,6 +159,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
           image: data.image,
           outline: data.outline,
           draft: data.draft,
+          publishAt: data.publishAt,
+          scheduled: isScheduledPost(data),
           content,
           views,
         }
@@ -252,6 +277,7 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
         contentType: "text/markdown",
       },
     })
+    notifyLocalFederation(context, id)
 
     return new Response(JSON.stringify({ success: true, id }), {
       headers: { "Content-Type": "application/json", ...corsHeaders },
@@ -307,6 +333,7 @@ export const onRequestDelete: PagesFunction<Env> = async (context) => {
 
     // Delete from R2
     await context.env.BLOG_BUCKET.delete(`${id}.md`)
+    notifyLocalFederation(context, id)
 
     // Optionally delete view count
     try {

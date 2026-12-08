@@ -1,6 +1,8 @@
 // ブログ記事の frontmatter パーサー (VitePress 互換のサブセット)
 // API (functions/api/blog.ts) と noscript レンダラーで共有する。DOM や Workers 固有の API は使わない
 
+import { blogTimeMs } from "./format.ts"
+
 export type Outline = number | [number, number] | "deep" | false
 
 // VitePress-compatible frontmatter interface
@@ -13,6 +15,8 @@ export interface Frontmatter {
   image?: string
   outline?: Outline
   draft?: boolean
+  // 予約公開の日時。この時刻までは下書きと同じく非公開 (タイムゾーンが無ければ日本時間)
+  publishAt?: string
 }
 
 // Parse frontmatter from markdown (VitePress compatible)
@@ -109,6 +113,9 @@ export function parseFrontmatter(content: string): {
         case "draft":
           data.draft = value === "true"
           break
+        case "publishAt":
+          data.publishAt = value
+          break
       }
     }
   }
@@ -119,4 +126,29 @@ export function parseFrontmatter(content: string): {
   }
 
   return { data, content: body.trim() }
+}
+
+// publishAt をミリ秒にする。未指定なら null、読めない値は NaN (誤って早く公開しないよう非公開扱い)
+export function publishAtTime(meta: Pick<Frontmatter, "publishAt">): number | null {
+  const value = meta.publishAt?.trim()
+  if (!value) return null
+  return blogTimeMs(value)
+}
+
+// 公開中の記事か: 下書きではなく、予約公開の時刻を過ぎている
+export function isPublicPost(
+  meta: Pick<Frontmatter, "draft" | "publishAt">,
+  now = Date.now(),
+): boolean {
+  if (meta.draft) return false
+  const time = publishAtTime(meta)
+  return time === null || time <= now
+}
+
+// 下書きではないが、予約公開の時刻を待っている記事か
+export function isScheduledPost(
+  meta: Pick<Frontmatter, "draft" | "publishAt">,
+  now = Date.now(),
+): boolean {
+  return !meta.draft && !isPublicPost(meta, now)
 }

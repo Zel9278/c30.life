@@ -65,6 +65,7 @@ hljs.registerLanguage("plaintext", plaintext)
 hljs.registerLanguage("text", plaintext)
 
 type EmbedType =
+  | "adventar"
   | "x"
   | "mastodon"
   | "misskey"
@@ -1057,6 +1058,7 @@ const totalReactions = computed(() => {
 
 onMounted(() => {
   const { type, url } = props.embedData
+  if (type === "adventar") return
 
   if (type === "x") {
     const statusId = parseTwitterUrl(url)
@@ -1147,9 +1149,17 @@ onMounted(() => {
 
 <template>
   <div class="social-embed my-4">
+    <iframe
+      v-if="embedData.type === 'adventar'"
+      :src="embedData.url + '/embed'"
+      title="Adventar カレンダー"
+      class="w-full border-0"
+      height="362"
+      loading="lazy"
+    ></iframe>
     <!-- Loading state -->
     <div
-      v-if="loading"
+      v-else-if="loading"
       class="flex items-center justify-center p-8 bg-neutral-900 rounded-lg border border-neutral-700"
     >
       <span class="loading loading-spinner loading-md text-primary"></span>

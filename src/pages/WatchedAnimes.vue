@@ -77,12 +77,12 @@ import {
                   <span
                     v-for="i in ratingStar(anime.rating).fullStars"
                     :key="`full-${i}`"
-                    class="text-yellow-400"
+                    class="rating-star"
                     >★</span
                   >
                   <span
                     v-if="ratingStar(anime.rating).halfStar > 0"
-                    class="text-yellow-400"
+                    class="rating-star"
                     >✢</span
                   >
                   <span
@@ -103,3 +103,9 @@ import {
     </div>
   </section>
 </template>
+
+<style scoped>
+.rating-star {
+  color: light-dark(#bd800b, var(--color-yellow-400));
+}
+</style>

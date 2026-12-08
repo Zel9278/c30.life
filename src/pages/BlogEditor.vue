@@ -14,6 +14,7 @@ import {
 import { sanitizeBlogHtml } from "@/lib/blog/sanitize.ts"
 // Worker の設定 (MonacoEnvironment) を済ませた monaco-editor
 import * as monaco from "@/lib/monaco.ts"
+import { resolvedTheme } from "../theme"
 
 const route = useRoute()
 const router = useRouter()
@@ -32,6 +33,43 @@ const saveSuccess = ref(false)
 const isNewPost = ref(false)
 const hasUnsavedChanges = ref(false)
 const isDraft = ref(true) // Track draft status
+// 予約公開 (frontmatter の publishAt)。<input type="datetime-local"> の値 "YYYY-MM-DDTHH:mm" を日本時間として保存する
+const publishAt = ref("")
+const scheduleInput = ref("")
+const isScheduled = computed(
+  () => !isDraft.value && !!publishAt.value && publishAtMs(publishAt.value) > Date.now(),
+)
+const scheduleLabel = computed(() => formatSchedule(publishAt.value))
+
+function publishAtMs(value: string): number {
+  const local = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)$/.exec(value.trim())
+  return Date.parse(local ? `${local[1]}T${local[2]}+09:00` : value)
+}
+
+function formatSchedule(value: string): string {
+  const time = publishAtMs(value)
+  if (!Number.isFinite(time)) return value
+  return new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(time)
+}
+
+// 今の日本時間を "YYYY-MM-DD HH:mm" で
+function nowJst(): string {
+  const jst = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString()
+  return `${jst.slice(0, 10)} ${jst.slice(11, 16)}`
+}
+
+function readPublishAt(raw: string): string {
+  const frontmatter = /^---\n([\s\S]*?)\n---/.exec(raw.replace(/\r\n?/g, "\n"))
+  const match =
+    frontmatter && /^publishAt:\s*["']?(.*?)["']?\s*$/m.exec(frontmatter[1])
+  return match ? match[1] : ""
+}
 const socialEmbeds = ref<SocialEmbedData[]>([])
 const embedRenderKey = ref(0) // Force re-render of embeds
 
@@ -39,6 +77,9 @@ const embedRenderKey = ref(0) // Force re-render of embeds
 const editorContainer = ref<HTMLDivElement | null>(null)
 const previewContainer = ref<HTMLDivElement | null>(null)
 let monacoEditor: monaco.editor.IStandaloneCodeEditor | null = null
+watch(resolvedTheme, (theme) => {
+  if (monacoEditor) monaco.editor.setTheme(theme === "light" ? "vs" : "blog-dark")
+})
 
 // Image upload
 const imageFileInput = ref<HTMLInputElement | null>(null)
@@ -197,6 +238,8 @@ draft: true
     originalContent.value = data.raw
     // Parse draft status from frontmatter
     isDraft.value = /^---[\s\S]*?draft:\s*true[\s\S]*?---/.test(data.raw)
+    publishAt.value = readPublishAt(data.raw)
+    scheduleInput.value = publishAt.value.replace(" ", "T").slice(0, 16)
 
     // Update document title with post title
     const titleMatch = data.raw.match(
@@ -214,6 +257,28 @@ draft: true
     await nextTick()
     initMonaco()
   }
+}
+
+// frontmatter の 1 項目を書き換える。value が null なら行ごと消す
+const setFrontmatterField = (
+  content: string,
+  key: string,
+  value: string | null,
+): string => {
+  const normalized = content.replace(/\r\n?/g, "\n")
+  const frontmatter = /^---\n([\s\S]*?\n)?---\n/.exec(normalized)
+  if (!frontmatter) return normalized
+  const lines = (frontmatter[1] ?? "").split("\n").filter((line) => line !== "")
+  const index = lines.findIndex((line) => line.startsWith(`${key}:`))
+  if (value === null) {
+    if (index >= 0) lines.splice(index, 1)
+  } else if (index >= 0) {
+    lines[index] = `${key}: ${value}`
+  } else {
+    lines.push(`${key}: ${value}`)
+  }
+  const body = normalized.slice(frontmatter[0].length)
+  return `---\n${lines.map((line) => `${line}\n`).join("")}---\n${body}`
 }
 
 // Update draft status in frontmatter
@@ -242,7 +307,8 @@ const updateDraftStatus = (content: string, draft: boolean): string => {
 }
 
 // Save post (as draft or published)
-const savePost = async (asDraft?: boolean) => {
+// schedule: undefined なら publishAt をそのまま、null なら消す (今すぐ公開)、文字列なら予約公開の日時にする
+const savePost = async (asDraft?: boolean, schedule?: string | null) => {
   saving.value = true
   saveError.value = ""
   saveSuccess.value = false
@@ -265,8 +331,28 @@ const savePost = async (asDraft?: boolean) => {
   // Determine draft status: use parameter if provided, otherwise keep current status
   const shouldBeDraft = asDraft !== undefined ? asDraft : isDraft.value
 
+  if (typeof schedule === "string" && !(publishAtMs(schedule) > Date.now())) {
+    saveError.value = "予約公開の日時には、これから先の時刻を指定してください"
+    saving.value = false
+    return
+  }
+
   // Update draft status in content
-  const contentToSave = updateDraftStatus(rawContent.value, shouldBeDraft)
+  let contentToSave = updateDraftStatus(rawContent.value, shouldBeDraft)
+  if (schedule !== undefined) {
+    contentToSave = setFrontmatterField(contentToSave, "publishAt", schedule)
+  }
+  // 投稿日時 (date) を公開する時刻にそろえる。予約ならその日時、
+  // まだ公開していない記事を今すぐ公開するなら今の日本時間。公開済みの記事の date は変えない
+  if (typeof schedule === "string") {
+    contentToSave = setFrontmatterField(
+      contentToSave,
+      "date",
+      schedule.replace("T", " "),
+    )
+  } else if (schedule === null && (isDraft.value || isScheduled.value)) {
+    contentToSave = setFrontmatterField(contentToSave, "date", nowJst())
+  }
 
   try {
     const response = await fetch("/api/blog", {
@@ -293,6 +379,7 @@ const savePost = async (asDraft?: boolean) => {
     }
     originalContent.value = contentToSave
     isDraft.value = shouldBeDraft
+    publishAt.value = readPublishAt(contentToSave)
     hasUnsavedChanges.value = false
     saveSuccess.value = true
 
@@ -456,10 +543,11 @@ const validateContent = async (content: string) => {
         if (line.startsWith("date:")) {
           hasDate = true
           const value = line.substring(5).trim()
-          if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          if (value && !/^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?$/.test(value)) {
             markers.push({
               severity: monaco.MarkerSeverity.Warning,
-              message: "日付はYYYY-MM-DD形式で入力してください",
+              message:
+                "日付は YYYY-MM-DD か YYYY-MM-DD HH:mm (日本時間) で入力してください",
               startLineNumber: lineNum,
               startColumn: 6,
               endLineNumber: lineNum,
@@ -592,7 +680,7 @@ const initMonaco = async () => {
   monacoEditor = monaco.editor.create(editorContainer.value, {
     value: rawContent.value,
     language: "markdown",
-    theme: "blog-dark",
+    theme: resolvedTheme.value === "light" ? "vs" : "blog-dark",
     // 全角の括弧など日本語の文字を「紛らわしい文字」として囲まない (VS Code の Markdown と同じ)
     unicodeHighlight: { ambiguousCharacters: false },
     automaticLayout: true,
@@ -1268,6 +1356,15 @@ const initMonaco = async () => {
             documentation: "定義リスト",
             range,
           },
+          {
+            label: "adventar",
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: "@[adventar](https://adventar.org/calendars/${1:12131})",
+            insertTextRules:
+              monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: "Adventar カレンダーの埋め込み",
+            range,
+          },
           // YouTube embed
           {
             label: "youtube",
@@ -1590,7 +1687,13 @@ onUnmounted(() => {
                 : 'bg-green-500/20 text-green-400',
             ]"
           >
-            {{ isDraft ? "下書き" : "公開済み" }}
+            {{
+              isDraft
+                ? "下書き"
+                : isScheduled
+                  ? `予約 ${scheduleLabel}`
+                  : "公開済み"
+            }}
           </span>
 
           <!-- Save as draft button -->
@@ -1603,9 +1706,26 @@ onUnmounted(() => {
             <span v-else>下書き保存</span>
           </button>
 
-          <!-- Publish button -->
+          <!-- Scheduled publish -->
+          <label class="flex items-center gap-1 text-xs text-neutral-400">
+            <span>予約公開 (日本時間)</span>
+            <input
+              v-model="scheduleInput"
+              type="datetime-local"
+              class="px-2 py-1 bg-neutral-800 border border-neutral-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+            />
+          </label>
           <button
-            @click="savePost(false)"
+            @click="savePost(false, scheduleInput)"
+            :disabled="saving || !scheduleInput"
+            class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors disabled:opacity-50"
+          >
+            予約公開
+          </button>
+
+          <!-- Publish button (now; clears any schedule) -->
+          <button
+            @click="savePost(false, null)"
             :disabled="saving"
             class="px-4 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm transition-colors disabled:opacity-50"
           >
@@ -1633,7 +1753,13 @@ onUnmounted(() => {
         v-if="saveSuccess"
         class="bg-green-500/20 text-green-400 px-4 py-2 text-sm"
       >
-        {{ isDraft ? "下書きを保存しました！" : "記事を公開しました！" }}
+        {{
+          isDraft
+            ? "下書きを保存しました！"
+            : isScheduled
+              ? `${scheduleLabel} に公開されるよう予約しました！`
+              : "記事を公開しました！"
+        }}
       </div>
 
       <!-- New post ID input -->
@@ -2076,11 +2202,11 @@ onUnmounted(() => {
 .blog-content :deep(.table-of-contents) {
   background: linear-gradient(
     135deg,
-    rgba(38, 38, 38, 0.8),
-    rgba(30, 30, 30, 0.9)
+    light-dark(#fffdfa, rgba(38, 38, 38, 0.8)),
+    light-dark(#fcf4ea, rgba(30, 30, 30, 0.9))
   );
-  border: 1px solid #404040;
-  border-left: 3px solid #60a5fa;
+  border: 1px solid light-dark(#e4d7c9, #404040);
+  border-left: 3px solid light-dark(#bc8252, #60a5fa);
   border-radius: 0.5rem;
   padding: 1.25rem 1.5rem;
   margin: 1.5rem 0;
@@ -2093,7 +2219,7 @@ onUnmounted(() => {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
   margin-bottom: 0.75rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid rgba(96, 165, 250, 0.2);
@@ -2119,16 +2245,16 @@ onUnmounted(() => {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background-color: #525252;
+  background-color: light-dark(#b69c82, #525252);
 }
 
 .blog-content :deep(.table-of-contents a) {
-  color: #d4d4d4;
+  color: light-dark(#554638, #d4d4d4);
   text-decoration: none;
   font-size: 0.875rem;
 }
 
 .blog-content :deep(.table-of-contents a:hover) {
-  color: #60a5fa;
+  color: light-dark(#22598c, #60a5fa);
 }
 </style>

@@ -79,6 +79,7 @@ ${divider}
 ${badges(affiliations.map((affiliation) => affiliation.name))}
 </section>
 </article>
+<p class="center">Misskey · ${link("https://mk-juice.dev/@c30", "@c30@mk-juice.dev")}</p>
 <p class="muted small center">Background: ${link(encodeURI(backgroundSong.midiUrl), backgroundSong.title)}</p>
 <p class="muted small center">ピアノ演奏にはJavaScriptが必要です。</p>`
 }

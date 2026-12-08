@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from "vue"
 import Counter from "../components/Counter.vue"
+import { resolvedTheme } from "../theme"
 import Piano from "../components/Piano.vue"
 import PianoRoll from "../components/PianoRoll.vue"
 import {
@@ -16,6 +18,29 @@ import {
 } from "../data/profile.ts"
 
 const profileFacts = getProfileFacts(new Date(), getLocalAge)
+const timelineFrame = ref<HTMLIFrameElement | null>(null)
+const timelineHeight = ref(0)
+let timelineObserver: ResizeObserver | undefined
+let resizeTimer: number | undefined
+
+onMounted(() => {
+  const frame = timelineFrame.value
+  if (!frame) return
+  const measure = () => {
+    timelineHeight.value = Math.max(1, frame.clientHeight)
+  }
+  measure()
+  timelineObserver = new ResizeObserver(() => {
+    window.clearTimeout(resizeTimer)
+    resizeTimer = window.setTimeout(measure, 150)
+  })
+  timelineObserver.observe(frame)
+})
+
+onUnmounted(() => {
+  timelineObserver?.disconnect()
+  window.clearTimeout(resizeTimer)
+})
 
 function toggleTooltip(event: Event) {
   const target = event.currentTarget as HTMLElement
@@ -43,7 +68,7 @@ function toggleTooltip(event: Event) {
 
   <!-- Hero Section -->
   <section
-    class="w-full max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto text-center mb-4 md:mb-6"
+    class="grid w-full min-w-0 max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto gap-4 grid-cols-1 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] text-center mb-4 md:mb-6"
   >
     <!-- Profile Card -->
     <div
@@ -198,6 +223,21 @@ function toggleTooltip(event: Event) {
         </div>
       </div>
     </div>
+    <aside class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-neutral-700/50 bg-neutral-900/80 text-left shadow-2xl xl:[contain:size]">
+      <div class="mx-auto w-full max-w-[500px] shrink-0 px-4 py-3">
+        <h2 class="text-lg font-semibold text-white">Misskey</h2>
+        <a class="text-sm text-blue-400 hover:underline" href="https://mk-juice.dev/@c30">@c30@mk-juice.dev</a>
+      </div>
+      <iframe
+        ref="timelineFrame"
+        :src="timelineHeight ? `https://mk-juice.dev/embed/user-timeline/aql5s7g3yhe50003?maxHeight=${timelineHeight}&showHeader=false&border=false&rounded=false&colorMode=${resolvedTheme}` : undefined"
+        title="@c30@mk-juice.dev のタイムライン"
+        height="600"
+        class="mx-auto block w-full max-w-[500px] border-0 xl:min-h-0 xl:flex-1"
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    </aside>
   </section>
 
   <!-- Piano Section -->

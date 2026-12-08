@@ -1,7 +1,13 @@
 // R2 (BLOG_BUCKET) / KV (BLOG_VIEWS) からブログ記事を読むための純粋なヘルパー
 // バインディングは引数で受け取り、Env には依存しない。API と noscript レンダラーで共有する
 
-import { type Frontmatter, parseFrontmatter } from "./frontmatter.ts"
+import { blogTimeMs } from "./format.ts"
+import {
+  type Frontmatter,
+  isPublicPost,
+  isScheduledPost,
+  parseFrontmatter,
+} from "./frontmatter.ts"
 
 export const BLOG_PAGE_SIZE = 8
 const MAX_PAGE_SIZE = 50
@@ -14,6 +20,9 @@ export interface BlogPostSummary {
   description?: string
   tags?: string[]
   draft?: boolean
+  // 予約公開の日時 (編集者向けの一覧で、まだ公開前の記事に付く)
+  publishAt?: string
+  scheduled?: boolean
 }
 
 export interface BlogPagination {
@@ -93,7 +102,7 @@ export interface PublishedPostSource extends StoredPost {
   uploaded: Date
 }
 
-// 公開済み (draft でない、有効な ID の) 記事を本文込みで列挙する。順序はキーの昇順。
+// 公開中 (下書き・予約公開前でない、有効な ID の) 記事を本文込みで列挙する。順序はキーの昇順。
 // 閲覧数は読まない。RSS など本文が必要な用途向け
 export async function listPublishedPostSources(
   bucket: R2Bucket,
@@ -107,7 +116,7 @@ export async function listPublishedPostSources(
       const id = object.key.slice(0, -3)
       try {
         const stored = await getPost(bucket, id)
-        if (!stored || stored.meta.draft) return null
+        if (!stored || !isPublicPost(stored.meta)) return null
         return { id, uploaded: object.uploaded, ...stored }
       } catch (e) {
         console.error(`Failed to fetch post ${id}:`, e)
@@ -119,7 +128,7 @@ export async function listPublishedPostSources(
   return fetched.filter((post): post is PublishedPostSource => post !== null)
 }
 
-// 記事一覧 (日付の新しい順)。includeDrafts が false なら draft: true を除外する
+// 記事一覧 (日付の新しい順)。includeDrafts が false なら下書きと予約公開前の記事を除外する
 export async function listPosts(
   bucket: R2Bucket,
   views: KVNamespace,
@@ -131,7 +140,7 @@ export async function listPosts(
 
   // 記事ごとに独立した R2/KV の往復なので並列に取る
   const fetchedPosts = await Promise.all(
-    keys.map(async (key): Promise<BlogPostSummary | null> => {
+    keys.map(async (key): Promise<(BlogPostSummary & { public: boolean }) | null> => {
       const postId = key.replace(/\.md$/, "")
 
       try {
@@ -152,6 +161,9 @@ export async function listPosts(
           description: data.description,
           tags: data.tags,
           draft: data.draft,
+          publishAt: data.publishAt,
+          scheduled: isScheduledPost(data),
+          public: isPublicPost(data),
           views: viewsCount,
         }
       } catch (e) {
@@ -161,24 +173,24 @@ export async function listPosts(
     }),
   )
 
-  const allPosts = fetchedPosts.filter(
-    (post): post is BlogPostSummary => post !== null,
-  )
+  const allPosts = fetchedPosts
+    .filter((post) => post !== null)
+    .map(({ public: isPublic, ...post }) => ({ post, isPublic }))
 
-  const filteredPosts = options.includeDrafts
-    ? allPosts
-    : allPosts.filter((post) => !post.draft)
+  const filteredPosts = (
+    options.includeDrafts
+      ? allPosts
+      : allPosts.filter(({ isPublic }) => isPublic)
+  ).map(({ post }) => post)
 
   filteredPosts.sort((a, b) => {
-    const dateA = new Date(a.date)
-    const dateB = new Date(b.date)
-    return dateB.getTime() - dateA.getTime()
+    return (blogTimeMs(b.date) || 0) - (blogTimeMs(a.date) || 0)
   })
 
   return filteredPosts
 }
 
-// 公開済み (draft でない) 記事だけの一覧
+// 公開中の記事だけの一覧
 export function listPublishedPosts(
   bucket: R2Bucket,
   views: KVNamespace,

@@ -45,17 +45,24 @@ export const misskeyAccounts: FediverseAccount[] = [
   { host: "misskey.cloud", userId: "c30" },
   { host: "misskey.gg", userId: "c30" },
   { host: "misskey.design", userId: "c30" },
+  { host: "mi.aono.space", userId: "c30" },
   { host: "soukun.io", userId: "c", isNSFW: true },
 ]
 
 export const elythiaAccounts: FediverseAccount[] = [
   { host: "go.k7a.org", userId: "c30" },
+  { host: "misaki-chan.world", userId: "c30" },
 ]
 
 export const mastodonAccounts: FediverseAccount[] = [
   { host: "fedibird.com", userId: "c30" },
   { host: "mstdn.jp", userId: "clive64" },
   { host: "mastodon.art", userId: "c30" },
+]
+
+export const seiranAccounts: FediverseAccount[] = [
+  { host: "seiran.org", userId: "c30" },
+  { host: "seiran-beta.org", userId: "c30" },
 ]
 
 export const pleromaAccounts: FediverseAccount[] = [
@@ -91,6 +98,10 @@ export const fediverseLinks: FediverseLink[] = [
     title: `Mastodon (${account.host})`,
     href: profileUrl(account),
   })),
+  ...seiranAccounts.map((account) => ({
+    title: `Seiran (${account.host})`,
+    href: profileUrl(account),
+  })),
   ...pleromaAccounts.map((account) => ({
     title: `Pleroma (${account.host})`,
     href: profileUrl({ ...account, profilePrefix: "plain" }),
@@ -110,6 +121,7 @@ export type FediversePlatform =
   | "misskey"
   | "elythia"
   | "mastodon"
+  | "seiran"
   | "pleroma"
   | "mitra"
   | "pixelfed"
@@ -129,6 +141,7 @@ export const fediverseSections: FediverseSection[] = [
   { title: "Misskey", platform: "misskey", accounts: misskeyAccounts.slice(2) },
   { title: "Elythia", platform: "elythia", accounts: elythiaAccounts },
   { title: "Mastodon", platform: "mastodon", accounts: mastodonAccounts },
+  { title: "Seiran", platform: "seiran", accounts: seiranAccounts },
   { title: "Pleroma / Akkoma", platform: "pleroma", accounts: pleromaAccounts },
   { title: "Mitra", platform: "mitra", accounts: mitraAccounts },
   { title: "PixelFed", platform: "pixelfed", accounts: pixelfedAccounts },
