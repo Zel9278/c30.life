@@ -26,7 +26,7 @@ export const contacts: Link[] = [
   },
   {
     title: "Misskey",
-    href: "https://mk.c30.life/@c30",
+    href: "https://mk-juice.dev/@c30",
     rel: "me",
   },
 ]
