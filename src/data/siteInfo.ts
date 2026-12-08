@@ -2,7 +2,7 @@
 
 export const siteInfo = {
   host: "c30.life",
-  owner: "c30 (@c30@mk.c30.life)",
+  owner: "c30 (@c30@mk-juice.dev)",
 }
 
 export type SiteLink = {
