@@ -2,8 +2,10 @@
 import {
   environmentsPage,
   formatRooted,
-  pc,
+  deviceRows,
+  devices,
   pcSpecRows,
+  pcs,
   phones,
 } from "../data/environments.ts"
 </script>
@@ -22,11 +24,24 @@ import {
 
       <div class="bg-neutral-700 w-full h-0.5 rounded mb-4" />
 
-      <!-- PC Section -->
-      <h3 class="text-xl font-semibold mb-2 text-white">PC</h3>
+      <!-- PCs Section -->
+      <h3 class="text-xl font-semibold mb-2 text-white">PCs</h3>
+      <template v-for="pc in pcs" :key="pc.name">
+        <h4 class="font-semibold mb-1 text-neutral-200">{{ pc.name }}</h4>
+        <ul class="list-disc list-inside mb-4 text-neutral-300">
+          <template v-for="row in pcSpecRows" :key="row.key">
+            <li v-if="pc[row.key]">{{ row.label }}: {{ pc[row.key] }}</li>
+          </template>
+        </ul>
+      </template>
+
+      <div class="bg-neutral-700 w-full h-0.5 rounded mb-6" />
+
+      <!-- Devices Section -->
+      <h3 class="text-xl font-semibold mb-2 text-white">Devices</h3>
       <ul class="list-disc list-inside mb-6 text-neutral-300">
-        <li v-for="row in pcSpecRows" :key="row.key">
-          {{ row.label }}: {{ pc[row.key] }}
+        <li v-for="row in deviceRows" :key="row.key">
+          {{ row.label }}: {{ devices[row.key] }}
         </li>
       </ul>
 
