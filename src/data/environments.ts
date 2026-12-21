@@ -32,7 +32,7 @@ export const environmentsPage = {
 
 export const pcs: PcSpec[] = [
   {
-    name: "MSI Katana GF76 11UD (Charger Dead now)",
+    name: "MSI Katana GF76 11UD",
     cpu: "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30 GHz",
     gpu: "RTX 3050 Ti Laptop GPU",
     ram: "16GB",
