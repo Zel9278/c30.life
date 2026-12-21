@@ -40,11 +40,12 @@ export const pcs: PcSpec[] = [
     os: "Fedora Linux 44 (KDE Plasma Desktop Edition) x86_64 + Windows 11 Home 26H2 (デュアルブート)",
   },
   {
-    // 今は MSI のストレージを付けて使っているので、本体のストレージと OS は未確認
     name: "ThinkPad P14s Gen 1",
     cpu: "AMD Ryzen 7 PRO 4750U",
     gpu: "AMD Radeon Pro Graphics (内蔵)",
     ram: "16GB",
+    storage: "256 GB NVMe",
+    os: "Fedora Linux 45 (KDE Plasma Desktop Edition) x86_64",
   },
 ]
 
